@@ -3,6 +3,6 @@ CREATE TABLE IF NOT EXISTS bookings (
     user_id INT REFERENCES users(id) ON DELETE SET NULL,
     show_id INT REFERENCES shows(id) ON DELETE CASCADE,
     status VARCHAR(20) NOT NULL DEFAULT 'booked',
-    total_amount INT NUT NULL,
+    total_amount INT NOT NULL,
     booked_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

@@ -36,9 +36,9 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/movies", movieRoutes);
 app.use("/api/v1/shows", showRoutes)
 app.use("/api/v1/seats", seatRoutes)
+app.use("/api/v1/booked_seats", booked_seatsRoutes);
 app.use(authenticateMiddleware);
 app.use("/api/v1/booking", bookingRoutes);
-app.use("/api/v1/booked_seats", booked_seatsRoutes);
 app.use("/api/v1/user", userRoutes);
 
 import adminMovieRoutes from "./admin/routes/movie.route";

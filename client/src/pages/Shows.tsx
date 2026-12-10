@@ -398,7 +398,7 @@ export default function Shows() {
                             </div>
 
                             {/* Screens & Shows */}
-                            {theater.screens.map((screen) => {
+                            {theater.screens.map((screen: any) => {
                                 const screenType = getScreenType(screen.screen_number);
                                 return (
                                     <div key={screen.screen_number} className="border-t border-white/[0.04] bg-white/[0.01]">
@@ -420,7 +420,7 @@ export default function Shows() {
 
                                             {/* Showtimes grid */}
                                             <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
-                                                {screen.shows.map((show) => (
+                                                {screen.shows.map((show: any) => (
                                                     <Link
                                                         key={show.id}
                                                         to={`/movies/${movie.id}/shows/${show.id}/seats`}

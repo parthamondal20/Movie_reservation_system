@@ -4,6 +4,16 @@ import { getMovieById } from "../services/movies";
 import Loader from "../components/Loader";
 import { useQuery } from "@tanstack/react-query";
 
+/*
+  Same direction as Home: dim, focused, warm. Cinema with the house lights down.
+  Palette: page #100F0E, surface #181715, raised #26231F,
+           text #F2EEE6 / #B5AFA4 / #8A8479, accent #E9A23B (hover #F2B457).
+  Signature: the dashed tear line, here between the quick info and the booking action.
+*/
+
+const focusStyles =
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E9A23B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#100F0E]";
+
 interface Movie {
     id: number;
     title: string;
@@ -13,6 +23,22 @@ interface Movie {
     genre: string;
     rating: number;
     poster: string;
+}
+
+function TicketIcon({ className = "h-4 w-4" }: { className?: string }) {
+    return (
+        <svg
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={1.5}
+            stroke="currentColor"
+            className={className}
+        >
+            <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
+        </svg>
+    );
 }
 
 export default function MoviePage() {
@@ -32,16 +58,19 @@ export default function MoviePage() {
     /* ── Error / Not Found State ── */
     if (isError || !movie) {
         return (
-            <div className="min-h-screen bg-gray-950 flex flex-col items-center justify-center pt-16 px-5 text-center">
-                <div className="w-20 h-20 rounded-2xl bg-gray-900/60 border border-white/[0.06] flex items-center justify-center mb-6">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1} stroke="currentColor" className="w-9 h-9 text-gray-600">
+            <div className="flex min-h-screen flex-col items-center justify-center bg-[#100F0E] px-5 pt-16 text-center">
+                <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-xl border border-[#F2EEE6]/10 bg-[#181715]">
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="h-8 w-8 text-[#8A8479]">
                         <path strokeLinecap="round" strokeLinejoin="round" d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z" />
                     </svg>
                 </div>
-                <h2 className="text-xl font-semibold text-white mb-2">Movie not found</h2>
-                <p className="text-sm text-gray-500 mb-6">The movie you're looking for doesn't exist or has been removed.</p>
-                <Link to="/movies" className="px-5 py-2.5 rounded-lg text-sm font-medium text-amber-400 bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20 transition-all duration-200">
-                    ← Browse Movies
+                <h2 className="mb-2 font-serif text-xl font-medium text-[#F2EEE6]">Movie not found</h2>
+                <p className="mb-6 max-w-sm text-sm leading-6 text-[#B5AFA4]">The movie you’re looking for doesn’t exist or has been removed</p>
+                <Link
+                    to="/movies"
+                    className={`inline-flex min-h-11 items-center rounded-lg border border-[#F2EEE6]/15 px-5 text-sm font-medium text-[#F2EEE6] transition-colors hover:bg-[#F2EEE6]/5 ${focusStyles}`}
+                >
+                    Browse movies
                 </Link>
             </div>
         );
@@ -54,86 +83,69 @@ export default function MoviePage() {
     });
 
     return (
-        <div className="min-h-screen bg-gray-950 text-white">
-            {/* ══════════════════════════════════════════════
-                HERO SECTION — Blurred backdrop + movie info
-               ══════════════════════════════════════════════ */}
-            <section className="relative overflow-hidden">
-                {/* Blurred background poster */}
-                <div className="absolute inset-0">
-                    <img
-                        src={movie.poster}
-                        alt=""
-                        className="w-full h-full object-cover scale-110 blur-2xl opacity-25"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-b from-gray-950/60 via-gray-950/80 to-gray-950" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-gray-950/90 via-gray-950/40 to-gray-950/90" />
-                </div>
-
-                <div className="relative max-w-6xl mx-auto px-5 sm:px-8 pt-28 pb-12 sm:pb-16">
+        <div className="min-h-screen bg-[#100F0E] text-[#F2EEE6] selection:bg-[#E9A23B] selection:text-[#1B1206]">
+            {/* ── Hero: poster and movie info on a plain page ── */}
+            <section className="border-b border-[#F2EEE6]/10">
+                <div className="mx-auto max-w-6xl px-5 pb-12 pt-28 sm:px-8 sm:pb-16">
                     {/* Breadcrumb */}
-                    <nav className="flex items-center gap-2 text-xs text-gray-500 mb-8">
-                        <Link to="/movies" className="hover:text-amber-400 transition-colors">Movies</Link>
-                        <span className="text-gray-700">›</span>
-                        <span className="text-gray-400 truncate max-w-[200px]">{movie.title}</span>
+                    <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-sm text-[#8A8479]">
+                        <Link
+                            to="/movies"
+                            className={`rounded transition-colors hover:text-[#F2EEE6] ${focusStyles}`}
+                        >
+                            Movies
+                        </Link>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                            <path d="m9 6 6 6-6 6" />
+                        </svg>
+                        <span className="max-w-[200px] truncate text-[#B5AFA4]" aria-current="page">{movie.title}</span>
                     </nav>
 
-                    <div className="flex flex-col sm:flex-row gap-8 sm:gap-10">
-                        {/* Poster */}
-                        <div className="flex-shrink-0 mx-auto sm:mx-0">
-                            <div className="relative group">
-                                <img
-                                    src={movie.poster}
-                                    alt={movie.title}
-                                    className="w-56 sm:w-64 h-auto aspect-[2/3] object-cover rounded-2xl border border-white/[0.08] shadow-2xl shadow-black/50 group-hover:shadow-amber-500/10 transition-shadow duration-500"
-                                />
-                                {/* Rating overlay */}
-                                <div className="absolute top-3 right-3 flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md text-sm font-semibold text-amber-400">
-                                    ★ {movie.rating}
-                                </div>
-                            </div>
+                    <div className="flex flex-col gap-8 sm:flex-row sm:gap-12">
+                        {/* Poster: the one rich moment on the page */}
+                        <div className="mx-auto flex-shrink-0 sm:mx-0">
+                            <img
+                                src={movie.poster}
+                                alt={movie.title}
+                                className="aspect-[2/3] h-auto w-56 rounded-xl border border-[#F2EEE6]/15 object-cover shadow-[0_24px_48px_-24px_rgba(0,0,0,0.7)] sm:w-72"
+                            />
                         </div>
 
-                        {/* Movie Details */}
+                        {/* Movie details */}
                         <div className="flex flex-col justify-center text-center sm:text-left">
-                            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+                            <h1 className="font-serif text-3xl font-medium leading-[1.05] tracking-tight sm:text-4xl lg:text-5xl">
                                 {movie.title}
                             </h1>
 
-                            {/* Meta pills */}
-                            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 mt-5">
-                                <span className="px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-400 bg-amber-500/15 border border-amber-500/25 uppercase tracking-wider">
-                                    {movie.genre}
-                                </span>
-                                <span className="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 bg-white/[0.06] border border-white/[0.06]">
-                                    🕐 {movie.duration}
-                                </span>
-                                <span className="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 bg-white/[0.06] border border-white/[0.06]">
-                                    ★ {movie.rating}/10
+                            {/* Meta */}
+                            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-[#B5AFA4] sm:justify-start">
+                                <span>{movie.genre}</span>
+                                <span className="tabular-nums text-[#8A8479]">{movie.duration}</span>
+                                <span className="font-medium tabular-nums text-[#F2EEE6]">
+                                    <span className="sr-only">Rating: </span>
+                                    {movie.rating}/10
                                 </span>
                             </div>
 
                             {/* Release date */}
-                            <p className="mt-4 text-sm text-gray-500">
-                                <span className="text-gray-600">Release Date:</span>{" "}
-                                <span className="text-gray-300">{releaseDate}</span>
+                            <p className="mt-4 text-sm text-[#8A8479]">
+                                Release date{" "}
+                                <span className="tabular-nums text-[#B5AFA4]">{releaseDate}</span>
                             </p>
 
                             {/* Description */}
-                            <p className="mt-5 text-sm sm:text-base text-gray-400 leading-relaxed max-w-xl">
+                            <p className="mt-6 max-w-xl text-sm leading-7 text-[#B5AFA4] sm:text-base">
                                 {movie.description}
                             </p>
 
                             {/* Book Tickets Button (Desktop) */}
-                            <div className="hidden sm:flex mt-8 gap-3">
+                            <div className="mt-8 hidden gap-3 sm:flex">
                                 <Link
                                     to={`/movies/${movie_id}/shows`}
-                                    className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-amber-500 text-gray-950 text-sm font-bold hover:bg-amber-400 hover:shadow-lg hover:shadow-amber-500/20 transition-all duration-200"
+                                    className={`inline-flex min-h-12 items-center gap-3 rounded-lg bg-[#E9A23B] px-6 py-3 text-sm font-medium text-[#1B1206] transition-colors hover:bg-[#F2B457] ${focusStyles}`}
                                 >
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5">
-                                        <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
-                                    </svg>
-                                    Book Tickets
+                                    <TicketIcon />
+                                    Book tickets
                                 </Link>
                             </div>
                         </div>
@@ -141,108 +153,100 @@ export default function MoviePage() {
                 </div>
             </section>
 
-            {/* ══════════════════════════════════════════════
-                DETAILS SECTION — About, Cast & Crew
-               ══════════════════════════════════════════════ */}
-            <section className="max-w-6xl mx-auto px-5 sm:px-8 py-12">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-                    {/* Left Column — About */}
-                    <div className="lg:col-span-2 space-y-10">
-                        {/* About the Movie */}
+            {/* ── Details: about, cast and crew, quick info ── */}
+            <section className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+                <div className="grid grid-cols-1 gap-12 lg:grid-cols-3">
+                    {/* Left column */}
+                    <div className="space-y-12 lg:col-span-2">
+                        {/* About the movie */}
                         <div>
-                            <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                                <span className="w-1 h-5 bg-amber-400 rounded-full"></span>
-                                About the Movie
+                            <h2 className="mb-4 font-serif text-xl font-medium tracking-tight">
+                                About the movie
                             </h2>
-                            <p className="text-sm sm:text-base text-gray-400 leading-relaxed">
+                            <p className="max-w-2xl text-sm leading-7 text-[#B5AFA4] sm:text-base">
                                 {movie.description}
                             </p>
                         </div>
 
-                        {/* Cast & Crew Placeholder */}
+                        {/* Cast and crew (no data yet) */}
                         <div>
-                            <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                                <span className="w-1 h-5 bg-amber-400 rounded-full"></span>
-                                Cast & Crew
+                            <h2 className="mb-4 font-serif text-xl font-medium tracking-tight">
+                                Cast & crew
                             </h2>
-                            <div className="grid grid-cols-3 sm:grid-cols-5 gap-4">
-                                {[1, 2, 3, 4, 5].map((i) => (
-                                    <div key={i} className="text-center">
-                                        <div className="w-16 h-16 mx-auto rounded-full bg-gray-800/60 border border-white/[0.06] flex items-center justify-center">
-                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={0.8} stroke="currentColor" className="w-7 h-7 text-gray-600">
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                                            </svg>
-                                        </div>
-                                        <p className="mt-2 text-xs text-gray-500">Coming Soon</p>
-                                    </div>
-                                ))}
-                            </div>
+                            <p className="border-t border-[#F2EEE6]/10 pt-4 text-sm text-[#8A8479]">
+                                Cast and crew details are coming soon
+                            </p>
                         </div>
                     </div>
 
-                    {/* Right Column — Quick Info Card */}
+                    {/* Right column: quick info */}
                     <div className="lg:col-span-1">
-                        <div className="sticky top-24 rounded-2xl bg-gray-900/50 border border-white/[0.06] p-6 space-y-5">
-                            <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">
-                                Quick Info
-                            </h3>
-                            <div className="space-y-4">
-                                <div className="flex items-center justify-between">
-                                    <span className="text-sm text-gray-500">Genre</span>
-                                    <span className="text-sm text-white font-medium">{movie.genre}</span>
-                                </div>
-                                <div className="border-t border-white/[0.04]" />
-                                <div className="flex items-center justify-between">
-                                    <span className="text-sm text-gray-500">Duration</span>
-                                    <span className="text-sm text-white font-medium">{movie.duration}</span>
-                                </div>
-                                <div className="border-t border-white/[0.04]" />
-                                <div className="flex items-center justify-between">
-                                    <span className="text-sm text-gray-500">Rating</span>
-                                    <span className="text-sm text-amber-400 font-bold">★ {movie.rating}/10</span>
-                                </div>
-                                <div className="border-t border-white/[0.04]" />
-                                <div className="flex items-center justify-between">
-                                    <span className="text-sm text-gray-500">Release</span>
-                                    <span className="text-sm text-white font-medium">{releaseDate}</span>
-                                </div>
+                        <div className="sticky top-24 rounded-xl border border-[#F2EEE6]/10 bg-[#181715]">
+                            <div className="p-6">
+                                <h3 className="mb-4 text-sm font-medium text-[#B5AFA4]">
+                                    Quick info
+                                </h3>
+                                <dl className="divide-y divide-[#F2EEE6]/10">
+                                    <div className="flex items-center justify-between py-3">
+                                        <dt className="text-sm text-[#8A8479]">Genre</dt>
+                                        <dd className="text-sm font-medium text-[#F2EEE6]">{movie.genre}</dd>
+                                    </div>
+                                    <div className="flex items-center justify-between py-3">
+                                        <dt className="text-sm text-[#8A8479]">Duration</dt>
+                                        <dd className="text-sm font-medium tabular-nums text-[#F2EEE6]">{movie.duration}</dd>
+                                    </div>
+                                    <div className="flex items-center justify-between py-3">
+                                        <dt className="text-sm text-[#8A8479]">Rating</dt>
+                                        <dd className="text-sm font-medium tabular-nums text-[#F2EEE6]">{movie.rating}/10</dd>
+                                    </div>
+                                    <div className="flex items-center justify-between py-3">
+                                        <dt className="text-sm text-[#8A8479]">Release</dt>
+                                        <dd className="text-sm font-medium tabular-nums text-[#F2EEE6]">{releaseDate}</dd>
+                                    </div>
+                                </dl>
                             </div>
 
-                            {/* Book Tickets CTA in sidebar */}
-                            <Link
-                                to={`/movies/${movie.id}/shows`}
-                                className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-amber-500 text-gray-950 text-sm font-bold hover:bg-amber-400 hover:shadow-lg hover:shadow-amber-500/20 transition-all duration-200"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4.5 h-4.5">
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 6v.75m0 3v.75m0 3v.75m0 3V18m-9-5.25h5.25M7.5 15h3M3.375 5.25c-.621 0-1.125.504-1.125 1.125v3.026a2.999 2.999 0 0 1 0 5.198v3.026c0 .621.504 1.125 1.125 1.125h17.25c.621 0 1.125-.504 1.125-1.125v-3.026a2.999 2.999 0 0 1 0-5.198V6.375c0-.621-.504-1.125-1.125-1.125H3.375Z" />
-                                </svg>
-                                Book Tickets
-                            </Link>
+                            {/* Tear line, then the booking action */}
+                            <div className="relative border-t border-dashed border-[#F2EEE6]/25 p-6">
+                                <span
+                                    aria-hidden="true"
+                                    className="absolute -left-2 -top-2 h-4 w-4 rounded-full bg-[#100F0E]"
+                                />
+                                <span
+                                    aria-hidden="true"
+                                    className="absolute -right-2 -top-2 h-4 w-4 rounded-full bg-[#100F0E]"
+                                />
+                                <Link
+                                    to={`/movies/${movie.id}/shows`}
+                                    className={`flex min-h-12 w-full items-center justify-center gap-3 rounded-lg bg-[#E9A23B] px-6 py-3 text-sm font-medium text-[#1B1206] transition-colors hover:bg-[#F2B457] ${focusStyles}`}
+                                >
+                                    <TicketIcon />
+                                    Book tickets
+                                </Link>
+                            </div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            {/* ══════════════════════════════════════════════
-                STICKY MOBILE BOTTOM BAR
-               ══════════════════════════════════════════════ */}
-            <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-gray-950/95 backdrop-blur-md border-t border-white/[0.06] p-4">
+            {/* ── Sticky mobile bottom bar ── */}
+            <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#F2EEE6]/10 bg-[#100F0E] p-4 sm:hidden">
                 <div className="flex items-center gap-4">
-                    <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-white truncate">{movie.title}</p>
-                        <p className="text-xs text-gray-500">{movie.genre} · {movie.duration}</p>
+                    <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-[#F2EEE6]">{movie.title}</p>
+                        <p className="text-xs text-[#8A8479]">{movie.genre} · {movie.duration}</p>
                     </div>
                     <Link
                         to={`/movies/${movie.id}/shows`}
-                        className="flex-shrink-0 px-6 py-2.5 rounded-xl bg-amber-500 text-gray-950 text-sm font-bold hover:bg-amber-400 transition-all duration-200"
+                        className={`inline-flex min-h-11 flex-shrink-0 items-center rounded-lg bg-[#E9A23B] px-6 text-sm font-medium text-[#1B1206] transition-colors hover:bg-[#F2B457] ${focusStyles}`}
                     >
-                        Book Tickets
+                        Book tickets
                     </Link>
                 </div>
             </div>
 
             {/* Spacer for mobile sticky bar */}
-            <div className="sm:hidden h-20" />
+            <div className="h-20 sm:hidden" />
         </div>
     );
 }
